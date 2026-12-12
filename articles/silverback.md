@@ -34,6 +34,12 @@ of the experiment tree or combined files with all tasks in one file and
 all questionnaires in another. Either works, as CSV or as Excel files.
 Questionnaires can be downloaded in long or short format.
 
+Read the files as you downloaded them. A CSV file that was opened in
+Excel and saved again has rounded timestamps, so its times are wrong,
+and
+[`read_gorilla()`](https://mcanzi.de/silverback/reference/read_gorilla.md)
+gives a warning.
+
 Excel files give the same tables as CSV files. Some Excel downloads
 store numbers as numbers, however, so a code such as `007` may already
 have lost its leading zeros in the file. If your spreadsheets or answers
@@ -265,9 +271,9 @@ different questions, and each gets its object ID added:
 `rating_scale_object_29`, `rating_scale_object_33` and so on.
 
 Sometimes a participant answers an item twice. This happens after a
-repeated node, or when someone goes back a page and submits it again.
-The first answer stays in the item’s column and later answers go into
-columns ending in `__2`, `__3` and so on.
+repeated node, or when the same questionnaire is used at the start and
+at the end of an experiment. The first answer stays in the item’s column
+and later answers go into columns ending in `__2`, `__3` and so on.
 
 ## Get one row per participant for everything else
 

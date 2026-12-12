@@ -13,7 +13,7 @@ Likert scale, get a second column ending in _quantised."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">silverback</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,8 +71,8 @@ column. All by default.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with <code>participant_private_id</code> and one column per item.
-Column names are converted to snake case.</p>
+    <p>A tibble with <code>participant_private_id</code> and one column per item,
+sorted by participant. Column names are converted to snake case.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -84,10 +84,13 @@ several objects left with the default name <code>Rating Scale</code>, are differ
 questions and get their object ID as a suffix, as in
 <code>rating_scale_object_29</code>. If a
 participant answered the same item more than once, for example after
-repeating a node or going back to a page, the later answers
-go into columns ending in <code>__2</code>, <code>__3</code> and so on. Cleaned item names never
-contain a double underscore, so these columns cannot be confused with
-items whose names end in a number.</p>
+repeating a node or when a questionnaire is used twice in the experiment,
+the later answers go into columns ending in <code>__2</code>, <code>__3</code> and so on. Cleaned
+item names never contain a double underscore, so these columns cannot be
+confused with items whose names end in a number.</p>
+<p>If you merge questionnaires in the short format, 'Gorilla' puts the node
+before the name of each question and leaves out the questionnaire name.
+The columns then start with the node, as in <code>questionnaire_ab12_age</code>.</p>
     </div>
 
     <div class="section level2">

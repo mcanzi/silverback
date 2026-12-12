@@ -19,8 +19,9 @@ read_gorilla(path, quiet = FALSE)
 
   Paths to folders, CSV or Excel files, or ZIP archives. Folders and ZIP
   archives are searched recursively for CSV and Excel files whose names
-  start with `data_exp_`, the names 'Gorilla' gives its downloads. Files
-  named directly are read whatever their name.
+  start with `data_exp_`, the names 'Gorilla' gives its downloads. ZIP
+  archives inside a folder are not opened. Files named directly are read
+  whatever their name.
 
 - quiet:
 
@@ -41,7 +42,8 @@ An object of class `gorilla_data`: a list with
 - questionnaires:
 
   All questionnaire answers in long format, one row per participant and
-  item, with columns `item`, `response`, `quantised` and `file`. See
+  item, with columns `item`, `response`, `quantised`, `time` (in UTC)
+  and `file`. See
   [`gorilla_wide()`](https://mcanzi.de/silverback/reference/gorilla_wide.md)
   for one row per participant.
 
@@ -65,22 +67,37 @@ matter.
 
 Files from Task Builder 1 and 2 and from Questionnaire Builder 1 and 2
 can be mixed, and so can files from several versions of the experiment.
-The `END OF FILE` row at the end of each file is removed, and files from
-nodes that no participant reached, which hold no data, are skipped.
+Only rows of a participant are kept, so the `END OF FILE` row at the end
+of each file is removed. Files from nodes that no participant reached
+hold no data and are skipped.
+
+## Files saved again
+
 Files that were opened in a spreadsheet program and saved again are read
 too: with semicolons or tabs as separators, in the Windows-1252
 encoding, or as Unicode text (UTF-16 with a byte order mark, as Excel
 saves it). A file that is not UTF-8 is read as Windows-1252 with a
 warning, because other encodings cannot always be told apart from it.
 
+Read the files as you downloaded them if you can, because spreadsheet
+programs also change values. Excel rounds the timestamps (`1.77E+12`),
+so all times are wrong, which gives a warning. With European settings it
+writes decimal commas: reaction times and the other numbers that
+'Gorilla' records are still read as numbers, but numbers in the columns
+of your own spreadsheets stay text.
+
+## Warnings
+
 Some problems give a warning, because the tables may not be what you
-expect: the same events in more than one file, as after reading both
-kinds of download, a file as CSV and as Excel or a second copy of a
-download; lines with the wrong number of columns, as in a file that was
-cut off or edited by hand; rows that are exact copies of another row in
-the same file; and a column name that appears twice in a file, as when a
-Task Builder 1 spreadsheet has a column with the same name as a column
-of the export.
+expect: the same participants and nodes in more than one file, as after
+reading both kinds of download, a file as CSV and as Excel or a second
+copy of a download; lines with the wrong number of columns, as in a file
+that was cut off or edited by hand; rows without a private ID, which are
+left out; rows that are exact copies of another row in the same file;
+and a column name that appears twice in a file, as when a Task Builder 1
+spreadsheet has a column with the same name as a column of the export.
+
+## Column names and types
 
 Column names are converted to snake case: `Participant Private ID`
 becomes `participant_private_id`, `Spreadsheet: Speaker` becomes
@@ -88,9 +105,11 @@ becomes `participant_private_id`, `Spreadsheet: Speaker` becomes
 Spreadsheet columns from Task Builder 1, which have no prefix in the
 export, get the same `spreadsheet_` prefix.
 
-A column becomes numeric only if every value in it is a number without
-leading zeros, so codes such as `007` and response keys such as `T` and
-`F` stay text. Identifiers and responses always stay text.
+A column becomes numeric only if every value in it is a number and no
+value would change. Codes with leading zeros (`007`), codes such as
+`1.10` beside `1.1`, numbers of more than 15 digits and response keys
+such as `T` and `F` stay text. The text `NA` is read as a missing value.
+In `tasks`, identifiers and responses always stay as they are.
 
 ## See also
 

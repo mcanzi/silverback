@@ -38,3 +38,8 @@ Useful links:
 
 **Maintainer**: Massimiliano Canzi <massimiliano.canzi@uni-konstanz.de>
 ([ORCID](https://orcid.org/0000-0001-6124-0321)) \[copyright holder\]
+
+Authors:
+
+- Massimiliano Canzi <massimiliano.canzi@uni-konstanz.de>
+  ([ORCID](https://orcid.org/0000-0001-6124-0321)) \[copyright holder\]

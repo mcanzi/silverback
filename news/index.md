@@ -1,5 +1,45 @@
 # Changelog
 
+## silverback 0.2.1
+
+- [`read_gorilla()`](https://mcanzi.de/silverback/reference/read_gorilla.md)
+  reads combined files that have tasks from both task builders. Before,
+  [`gorilla_trials()`](https://mcanzi.de/silverback/reference/gorilla_trials.md)
+  left out the responses of the Task Builder 2 tasks.
+- Questionnaires merged in the short format keep the answers given
+  inside repeat nodes. Before, these columns were left out.
+- [`gorilla_wide()`](https://mcanzi.de/silverback/reference/gorilla_wide.md)
+  numbers repeated answers by the time they were given. Before, when a
+  questionnaire was used twice in an experiment, the order followed the
+  file names, so the later answer could be in the first column. The rows
+  are sorted by participant.
+- `x$questionnaires` has two new columns, `repeat_key` and `time`. A
+  quantised value is joined to the answer of the same repetition.
+- Files saved again from a spreadsheet program: reaction times,
+  coordinates and other numbers that Gorilla records are read with
+  decimal commas, timestamps that the program rounded give a warning,
+  and empty rows and unnamed empty columns are ignored. Before, decimal
+  commas gave missing values, and an unnamed column in a Task Builder 1
+  file gave an error.
+- A file in an encoding that is neither UTF-8, UTF-16 nor Windows-1252
+  gives an error. Before, it could crash R.
+- Codes such as `1.10` beside `1.1` and numbers of more than 15 digits
+  stay text, because they would change as numbers.
+- The warning about data read twice compares participants and nodes
+  instead of file names, so combined files and files per node from
+  different versions of an experiment no longer give it.
+- Rows without a private ID are left out, with a warning if they hold
+  data. A short format file with only the question texts counts as a
+  file without data.
+- [`gorilla_participants()`](https://mcanzi.de/silverback/reference/gorilla_participants.md)
+  no longer has the column `repeat_key`.
+- [`gorilla_trials()`](https://mcanzi.de/silverback/reference/gorilla_trials.md)
+  keeps a column called `Name` in the spreadsheet of a Task Builder 2
+  task.
+- [`read_gorilla()`](https://mcanzi.de/silverback/reference/read_gorilla.md)
+  reads Task Builder 1 files without spreadsheet columns.
+- `write_gorilla(by_task = TRUE)` works when no task has a response.
+
 ## silverback 0.2.0
 
 - The example export includes eye tracking and mouse tracking

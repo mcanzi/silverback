@@ -31,8 +31,8 @@ gorilla_wide(x, task = NULL, quantised = TRUE)
 
 ## Value
 
-A tibble with `participant_private_id` and one column per item. Column
-names are converted to snake case.
+A tibble with `participant_private_id` and one column per item, sorted
+by participant. Column names are converted to snake case.
 
 ## Details
 
@@ -43,10 +43,15 @@ Questionnaire Builder 2 that share a name within a questionnaire, such
 as several objects left with the default name `Rating Scale`, are
 different questions and get their object ID as a suffix, as in
 `rating_scale_object_29`. If a participant answered the same item more
-than once, for example after repeating a node or going back to a page,
-the later answers go into columns ending in `__2`, `__3` and so on.
-Cleaned item names never contain a double underscore, so these columns
-cannot be confused with items whose names end in a number.
+than once, for example after repeating a node or when a questionnaire is
+used twice in the experiment, the later answers go into columns ending
+in `__2`, `__3` and so on. Cleaned item names never contain a double
+underscore, so these columns cannot be confused with items whose names
+end in a number.
+
+If you merge questionnaires in the short format, 'Gorilla' puts the node
+before the name of each question and leaves out the questionnaire name.
+The columns then start with the node, as in `questionnaire_ab12_age`.
 
 ## Examples
 

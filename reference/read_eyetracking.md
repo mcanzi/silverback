@@ -91,10 +91,12 @@ by `participant_private_id`, `tree_node_key`, `display`, `trial` and
 `screen`.
 
 Recordings saved again from a spreadsheet program are read like the main
-export: with semicolons or tabs as separators, in the Windows-1252
-encoding (with a warning) or as UTF-16 with a byte order mark. A
-recording that is in `path` more than once, as after copying a download,
-is read once, with a warning.
+export: with semicolons or tabs as separators, with decimal commas, in
+the Windows-1252 encoding (with a warning) or as UTF-16 with a byte
+order mark. If the spreadsheet program rounded the timestamps, a warning
+says that the times are wrong; `elapsed` is not affected. A recording
+that is in `path` more than once, as after copying a download, is read
+once, with a warning.
 
 ## See also
 

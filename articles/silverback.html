@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">silverback</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,6 +91,9 @@ experiment that comes with the package.</p>
 versions you need and download it. Gorilla offers two layouts, <span class="hl">one file per node</span> of the experiment tree or <span class="hl">combined files</span> with all tasks in one file and all
 questionnaires in another. Either works, as CSV or as Excel files.
 Questionnaires can be downloaded in long or short format.</p>
+<p>Read the files as you downloaded them. A CSV file that was opened in
+Excel and saved again has rounded timestamps, so its times are wrong,
+and <code><a href="../reference/read_gorilla.html">read_gorilla()</a></code> gives a warning.</p>
 <p>Excel files give the same tables as CSV files. Some Excel downloads
 store numbers as numbers, however, so a code such as <code>007</code>
 may already have lost its leading zeros in the file. If your
@@ -338,9 +341,10 @@ are still different questions, and each gets its object ID added:
 <code>rating_scale_object_29</code>, <code>rating_scale_object_33</code>
 and so on.</p>
 <p>Sometimes a participant answers an item twice. This happens after a
-repeated node, or when someone goes back a page and submits it again.
-The first answer stays in the item’s column and later answers go into
-columns ending in <code>__2</code>, <code>__3</code> and so on.</p>
+repeated node, or when the same questionnaire is used at the start and
+at the end of an experiment. The first answer stays in the item’s column
+and later answers go into columns ending in <code>__2</code>,
+<code>__3</code> and so on.</p>
 </div>
 <div class="section level2">
 <h2 id="get-one-row-per-participant-for-everything-else">Get one row per participant for everything else<a class="anchor" aria-label="anchor" href="#get-one-row-per-participant-for-everything-else"></a>

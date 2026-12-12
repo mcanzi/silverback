@@ -15,7 +15,7 @@ the main export but in files of their own, named like
 
     <a class="navbar-brand me-2" href="../index.html">silverback</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,10 +128,11 @@ name of the screen. Pass the main export as <code>x</code> to add <code>task_nam
 <code>screen</code>, so that the samples can be joined to <code><a href="gorilla_trials.html">gorilla_trials()</a></code> by
 <code>participant_private_id</code>, <code>tree_node_key</code>, <code>display</code>, <code>trial</code> and <code>screen</code>.</p>
 <p>Recordings saved again from a spreadsheet program are read like the main
-export: with semicolons or tabs as separators, in the Windows-1252
-encoding (with a warning) or as UTF-16 with a byte order mark. A recording
-that is in <code>path</code> more than once, as after copying a download, is read once,
-with a warning.</p>
+export: with semicolons or tabs as separators, with decimal commas, in the
+Windows-1252 encoding (with a warning) or as UTF-16 with a byte order mark.
+If the spreadsheet program rounded the timestamps, a warning says that the
+times are wrong; <code>elapsed</code> is not affected. A recording that is in <code>path</code>
+more than once, as after copying a download, is read once, with a warning.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

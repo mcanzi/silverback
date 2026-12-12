@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">silverback</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,29 @@
       <small>Source: <a href="https://github.com/mcanzi/silverback/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.1" id="silverback-021">silverback 0.2.1<a class="anchor" aria-label="anchor" href="#silverback-021"></a></h2>
+<ul><li>
+<code><a href="../reference/read_gorilla.html">read_gorilla()</a></code> reads combined files that have tasks from both task builders. Before, <code><a href="../reference/gorilla_trials.html">gorilla_trials()</a></code> left out the responses of the Task Builder 2 tasks.</li>
+<li>Questionnaires merged in the short format keep the answers given inside repeat nodes. Before, these columns were left out.</li>
+<li>
+<code><a href="../reference/gorilla_wide.html">gorilla_wide()</a></code> numbers repeated answers by the time they were given. Before, when a questionnaire was used twice in an experiment, the order followed the file names, so the later answer could be in the first column. The rows are sorted by participant.</li>
+<li>
+<code>x$questionnaires</code> has two new columns, <code>repeat_key</code> and <code>time</code>. A quantised value is joined to the answer of the same repetition.</li>
+<li>Files saved again from a spreadsheet program: reaction times, coordinates and other numbers that Gorilla records are read with decimal commas, timestamps that the program rounded give a warning, and empty rows and unnamed empty columns are ignored. Before, decimal commas gave missing values, and an unnamed column in a Task Builder 1 file gave an error.</li>
+<li>A file in an encoding that is neither UTF-8, UTF-16 nor Windows-1252 gives an error. Before, it could crash R.</li>
+<li>Codes such as <code>1.10</code> beside <code>1.1</code> and numbers of more than 15 digits stay text, because they would change as numbers.</li>
+<li>The warning about data read twice compares participants and nodes instead of file names, so combined files and files per node from different versions of an experiment no longer give it.</li>
+<li>Rows without a private ID are left out, with a warning if they hold data. A short format file with only the question texts counts as a file without data.</li>
+<li>
+<code><a href="../reference/gorilla_participants.html">gorilla_participants()</a></code> no longer has the column <code>repeat_key</code>.</li>
+<li>
+<code><a href="../reference/gorilla_trials.html">gorilla_trials()</a></code> keeps a column called <code>Name</code> in the spreadsheet of a Task Builder 2 task.</li>
+<li>
+<code><a href="../reference/read_gorilla.html">read_gorilla()</a></code> reads Task Builder 1 files without spreadsheet columns.</li>
+<li>
+<code>write_gorilla(by_task = TRUE)</code> works when no task has a response.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="silverback-020">silverback 0.2.0<a class="anchor" aria-label="anchor" href="#silverback-020"></a></h2>
 <ul><li>The example export includes eye tracking and mouse tracking recordings, so the examples of <code><a href="../reference/read_eyetracking.html">read_eyetracking()</a></code> and <code><a href="../reference/read_mousetracking.html">read_mousetracking()</a></code> run.</li>
