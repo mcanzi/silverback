@@ -1,9 +1,10 @@
 test_that("trials have the same columns for both task builders", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   expect_no_message(gorilla_trials(g))
   ld <- gorilla_trials(g, task = "Lexical decision")
   rh <- gorilla_trials(g, task = "Rhyme judgement")
-  core <- c("participant_private_id", "task_name", "trial", "screen", "response", "rt", "correct", "time")
+  core <- c("participant_private_id", "task_name", "trial", "screen", "response", "rt", "correct",
+            "time")
   expect_true(all(core %in% names(ld)))
   expect_true(all(core %in% names(rh)))
   expect_equal(nrow(ld), 5L * 16L + 7L)
@@ -17,14 +18,14 @@ test_that("trials have the same columns for both task builders", {
 })
 
 test_that("all_rows keeps the non-response rows but drops markers", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   all <- gorilla_trials(g, task = "Rhyme judgement", all_rows = TRUE)
   expect_equal(nrow(all), 5L * 16L)
   expect_true("fixation" %in% all$response_type)
 })
 
 test_that("unknown tasks give an error", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   expect_error(gorilla_trials(g, task = "Stroop"), "Unknown task")
   expect_error(gorilla_trials(list()), "read_gorilla")
 })
@@ -76,4 +77,28 @@ test_that("components without response values give a message and count objects i
   expect_match(same$detail, "response 'SAME' in 12 of 12")
   expect_no_message(summary(g))
   expect_no_message(write_gorilla(g, file.path(dir, "out")))
+})
+
+test_that("spreadsheet and store columns can have the names of other columns and arguments", {
+  names <- c("Name", "builder", "file", "task", "fast", "start", "n", "path", "status")
+  dir <- example_copy(c(tb1, tb2))
+  expected <- read_gorilla(dir)
+  for (f in c(tb1, tb2)) {
+    d <- read_chr(file.path(dir, f))
+    d[if (f == tb1) names else paste0("Spreadsheet: ", names)] <- "x"
+    d[paste0("Store: ", names)] <- "y"
+    readr::write_csv(d, file.path(dir, f), na = "")
+  }
+  g <- read_gorilla(dir)
+  for (task in c("Lexical decision", "Rhyme judgement")) {
+    before <- gorilla_trials(expected, task)
+    after <- gorilla_trials(g, task)
+    expect_equal(after[names(before)], before)
+    expect_true(all(paste0("store_", tolower(names)) %in% names(after)))
+    expect_true(all(paste0("spreadsheet_", names[-1]) %in% names(after)))
+  }
+  expect_equal(unique(gorilla_trials(g, "Lexical decision")$spreadsheet_name), "x")
+  expect_equal(unique(gorilla_trials(g, "Rhyme judgement")$spreadsheet_name_1), "x")
+  expect_equal(summary(g)$tasks, summary(expected)$tasks)
+  expect_equal(gorilla_checks(g), gorilla_checks(expected))
 })

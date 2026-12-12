@@ -97,7 +97,7 @@ summary.gorilla_data <- function(object, fast = 200, slow = 10000, ...) {
 print.gorilla_summary <- function(x, ...) {
   cat(plural(x$participants, "participant"))
   if (length(x$status)) {
-    cat(" (", paste(names(x$status), x$status, sep = ": ", collapse = ", "), ")", sep = "")
+    cat(" (", counts(x$status), ")", sep = "")
   }
   cat("\n")
   if (!is.null(x$tasks)) {

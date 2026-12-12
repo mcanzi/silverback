@@ -19,17 +19,20 @@ col_of <- function(d, ...) {
   rep(NA, nrow(d))
 }
 
+number_pattern <- "^-?[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?$"
+code_pattern <- "^-?(0[0-9]|[0-9]{16})"
+
 convert_value <- function(v) {
   if (!is.character(v)) return(v)
   v[v %in% c("", "NA")] <- NA_character_
   distinct <- unique(v[!is.na(v)])
   if (length(distinct) == 0L) return(rep(NA, length(v)))
-  number <- "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][-+]?[0-9]+)?$"
-  if (!all(stringr::str_detect(distinct, number))) return(v)
-  num <- as.numeric(v)
-  whole <- !any(stringr::str_detect(distinct, "[.eE]")) &&
-    all(abs(num) < .Machine$integer.max, na.rm = TRUE)
-  if (whole) as.integer(num) else num
+  if (!all(stringr::str_detect(distinct, number_pattern)) ||
+      any(stringr::str_detect(distinct, code_pattern))) return(v)
+  num <- as.numeric(distinct)
+  if (anyDuplicated(num)) return(v)
+  whole <- !any(stringr::str_detect(distinct, "[.eE]")) && all(abs(num) < .Machine$integer.max)
+  if (whole) as.integer(v) else as.numeric(v)
 }
 
 convert_types <- function(df, keep = character()) {
@@ -55,6 +58,8 @@ first_few <- function(v, n = 5L) {
   paste0(v |> utils::head(n) |> paste(collapse = ", "), if (length(v) > n) ", ...")
 }
 
+counts <- function(n) paste(names(n), n, sep = ": ", collapse = ", ")
+
 keep_tasks <- function(df, task, what) {
   if (is.null(task)) return(df)
   unknown <- setdiff(task, df$task_name)
@@ -65,7 +70,11 @@ keep_tasks <- function(df, task, what) {
 }
 
 as_num <- function(v) {
-  v |> as.numeric() |> suppressWarnings()
+  if (is.character(v)) {
+    v <- chartr(",", ".", v)
+    v[!stringr::str_detect(v, number_pattern)] <- NA
+  }
+  as.numeric(v)
 }
 
 as_flag <- function(v) {
@@ -90,29 +99,17 @@ add_missing <- function(df, cols) {
   df
 }
 
-shared_event_files <- function(metas, files) {
-  keys <- c("Participant Private ID", "Tree Node Key", "Event Index", "UTC Timestamp")
-  events <- metas |>
-    purrr::imap(\(m, i) {
-      if (is.null(m) || !all(keys %in% names(m))) return(NULL)
-      m |>
-        dplyr::select(dplyr::all_of(keys), dplyr::any_of("Repeat Key")) |>
-        dplyr::rename_with(clean_names) |>
-        dplyr::mutate(.file = i)
-    }) |>
-    dplyr::bind_rows()
-  if (nrow(events) == 0L) return(character())
-  both <- events |>
-    dplyr::distinct(participant_private_id, tree_node_key, .file) |>
-    dplyr::filter(dplyr::n() > 1L, .by = c(participant_private_id, tree_node_key))
-  if (nrow(both) == 0L) return(character())
-  shared <- events |>
-    dplyr::semi_join(both, by = c("participant_private_id", "tree_node_key", ".file")) |>
-    dplyr::filter(!is.na(event_index), !is.na(utc_timestamp)) |>
-    dplyr::distinct() |>
-    dplyr::filter(dplyr::n_distinct(.file) > 1L, .by = -.file) |>
-    dplyr::pull(.file)
-  unique(files[shared])
+repeated_files <- function(meta) {
+  keys <- c("participant_private_id", "experiment_version", "tree_node_key", "repeat_key")
+  if (is.null(meta)) return(character())
+  meta |>
+    add_missing(keys) |>
+    dplyr::filter(!is.na(tree_node_key)) |>
+    dplyr::distinct(dplyr::pick(dplyr::all_of(keys)), path) |>
+    dplyr::filter(dplyr::n() > 1L, .by = dplyr::all_of(keys)) |>
+    dplyr::pull(path) |>
+    basename() |>
+    unique()
 }
 
 check_flag <- function(x, arg) {

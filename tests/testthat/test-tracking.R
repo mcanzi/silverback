@@ -77,12 +77,8 @@ test_that("mouse tracking samples are read", {
 })
 
 test_that("recordings are found in ZIP archives and missing ones give an error", {
-  skip_if(Sys.which("zip") == "", "no zip program")
   dir <- new_dir()
-  f <- c(gaze_file(dir), calibration_file(dir))
-  zip <- file.path(tempdir(), "tracking.zip")
-  utils::zip(zip, f, flags = "-jq")
-  eye <- read_eyetracking(zip)
+  eye <- read_eyetracking(zip_files(c(gaze_file(dir), calibration_file(dir))))
   expect_equal(nrow(eye$gaze), 3L)
   expect_setequal(eye$files$kind, c("calibration", "collection"))
   expect_error(read_mousetracking(dir), "No mousetracking files")
@@ -122,7 +118,7 @@ test_that("rows keep the right file when a value contains a line break", {
 })
 
 test_that("the example has eye and mouse tracking recordings", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   eye <- read_eyetracking(gorilla_example(), x = g)
   expect_equal(nrow(eye$gaze), 48L)
   expect_equal(unique(eye$gaze$task_name), "Lexical decision")

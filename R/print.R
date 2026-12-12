@@ -18,11 +18,7 @@ print.gorilla_data <- function(x, ...) {
       ", version", if (length(versions) > 1L) "s", " ", paste(versions, collapse = ", "),
       "\n", plural(NROW(x$participants), "participant"), "\n", sep = "")
   if (any(!is.na(x$participants$participant_status))) {
-    status <- x$participants |>
-      dplyr::filter(!is.na(participant_status)) |>
-      dplyr::count(participant_status)
-    cat("  ", paste(status$participant_status, status$n, sep = ": ", collapse = ", "), "\n",
-        sep = "")
+    cat("  ", counts(table(x$participants$participant_status)), "\n", sep = "")
   }
   if (NROW(x$tasks) > 0L) {
     labels <- c(task_builder_1 = "Task Builder 1", task_builder_2 = "Task Builder 2",
@@ -38,6 +34,7 @@ print.gorilla_data <- function(x, ...) {
   }
   if (NROW(x$questionnaires) > 0L) {
     quest <- x$questionnaires |>
+      dplyr::mutate(task_name = dplyr::coalesce(task_name, "no name")) |>
       dplyr::summarise(items = dplyr::n_distinct(item),
                        n = dplyr::n_distinct(participant_private_id), .by = task_name) |>
       dplyr::arrange(task_name)

@@ -1,6 +1,6 @@
 test_that("write_gorilla writes one file per table", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
-  out <- file.path(tempfile(), "csv")
+  g <- example_data()
+  out <- file.path(new_dir(), "new", "csv")
   files <- write_gorilla(g, out)
   expect_equal(basename(files), c("participants.csv", "trials.csv", "questionnaires.csv",
                                   "questionnaires_long.csv"))
@@ -15,12 +15,13 @@ test_that("write_gorilla writes one file per table", {
 })
 
 test_that("write_gorilla can split trials by task and refuses to overwrite", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
-  out <- tempfile()
+  g <- example_data()
+  out <- new_dir()
   write_gorilla(g, out)
   expect_error(write_gorilla(g, out), "exist already")
   files <- write_gorilla(g, out, by_task = TRUE, overwrite = TRUE)
-  expect_true(all(c("trials_lexical_decision.csv", "trials_rhyme_judgement.csv") %in% basename(files)))
+  expect_true(all(c("trials_lexical_decision.csv", "trials_rhyme_judgement.csv") %in%
+                    basename(files)))
   rhyme <- readr::read_csv(file.path(out, "trials_rhyme_judgement.csv"), show_col_types = FALSE)
   expect_false("spreadsheet_word" %in% names(rhyme))
 })
@@ -30,4 +31,12 @@ test_that("write_gorilla skips tables the export does not have", {
   file.copy(gorilla_example(tb1), dir)
   files <- write_gorilla(read_gorilla(dir, quiet = TRUE), file.path(dir, "out"))
   expect_equal(basename(files), c("participants.csv", "trials.csv"))
+})
+
+test_that("write_gorilla writes no trials by task when there are no responses", {
+  g <- example_data()
+  g$tasks <- g$tasks |> dplyr::filter(response_type %in% "continue")
+  files <- write_gorilla(g, new_dir(), by_task = TRUE)
+  expect_equal(basename(files), c("participants.csv", "questionnaires.csv",
+                                  "questionnaires_long.csv"))
 })

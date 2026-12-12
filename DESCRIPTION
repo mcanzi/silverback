@@ -1,7 +1,7 @@
 Package: silverback
 Type: Package
 Title: Tidy 'Gorilla' Experiment Builder Exports
-Version: 0.2.0
+Version: 0.2.1
 Authors@R:
     person("Massimiliano", "Canzi", , "massimiliano.canzi@uni-konstanz.de", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-6124-0321"))
@@ -41,8 +41,9 @@ Suggests:
     knitr,
     rmarkdown,
     testthat (>= 3.1.5),
+    withr,
     writexl
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.1
+Config/roxygen2/version: 8.1.1

@@ -2,9 +2,8 @@ first_present <- function(v) dplyr::first(v[!is.na(v)])
 
 last_present <- function(v) dplyr::last(v[!is.na(v)])
 
-build_participants <- function(metas) {
-  meta <- bind(metas)
-  if (is.null(meta) || !"Participant Private ID" %in% names(meta)) return(NULL)
+build_participants <- function(meta) {
+  if (is.null(meta)) return(NULL)
   first_cols <- c("participant_public_id", "experiment_id", "participant_starting_group",
                   "participant_completion_code", "participant_external_session_id",
                   "participant_device_type", "participant_device", "participant_os",
@@ -13,9 +12,7 @@ build_participants <- function(metas) {
   last_cols <- c("experiment_version", "participant_status", "checkpoint")
   node_pattern <- paste0("^(", paste(node_types, collapse = "|"), ")_")
   meta <- meta |>
-    dplyr::rename_with(clean_names) |>
     add_missing(c("task_name", "utc_timestamp", "participant_status")) |>
-    dplyr::filter(!is.na(participant_private_id)) |>
     dplyr::mutate(time = as_num(utc_timestamp)) |>
     dplyr::arrange(participant_private_id, time)
   out <- meta |>
@@ -25,7 +22,7 @@ build_participants <- function(metas) {
       start = first_present(time),
       end = last_present(time),
       tasks = dplyr::n_distinct(task_name, na.rm = TRUE),
-      dplyr::across(dplyr::matches(node_pattern), first_present),
+      dplyr::across(dplyr::matches(node_pattern) & !dplyr::any_of("repeat_key"), first_present),
       dplyr::across(dplyr::starts_with("store_"), last_present),
       .by = participant_private_id
     )

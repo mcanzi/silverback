@@ -36,6 +36,8 @@ library(dplyr, warn.conflicts = FALSE)
 
 On the Data tab of your experiment, generate the data for the versions you need and download it. Gorilla offers two layouts, [one file per node]{.hl} of the experiment tree or [combined files]{.hl} with all tasks in one file and all questionnaires in another. Either works, as CSV or as Excel files. Questionnaires can be downloaded in long or short format.
 
+Read the files as you downloaded them. A CSV file that was opened in Excel and saved again has rounded timestamps, so its times are wrong, and `read_gorilla()` gives a warning.
+
 Excel files give the same tables as CSV files. Some Excel downloads store numbers as numbers, however, so a code such as `007` may already have lost its leading zeros in the file. If your spreadsheets or answers contain such codes, download CSV files.
 
 Unzip the download or leave it as it is. `read_gorilla()` accepts the ZIP file, the folder or single files. Keep one layout and one format per folder: otherwise the same rows would be read twice, and `read_gorilla()` warns about it.
@@ -124,7 +126,7 @@ Dropdowns, multiple choice questions and Likert scales also have a [quantised va
 
 Questions are named after their object in the Questionnaire Builder. If several objects in one questionnaire share a name, for example because they kept Gorilla's default name `Rating Scale`, they are still different questions, and each gets its object ID added: `rating_scale_object_29`, `rating_scale_object_33` and so on.
 
-Sometimes a participant answers an item twice. This happens after a repeated node, or when someone goes back a page and submits it again. The first answer stays in the item's column and later answers go into columns ending in `__2`, `__3` and so on.
+Sometimes a participant answers an item twice. This happens after a repeated node, or when the same questionnaire is used at the start and at the end of an experiment. The first answer stays in the item's column and later answers go into columns ending in `__2`, `__3` and so on.
 
 ## Get one row per participant for everything else
 

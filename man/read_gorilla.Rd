@@ -10,7 +10,8 @@ read_gorilla(path, quiet = FALSE)
 \item{path}{Paths to folders, CSV or Excel files, or ZIP archives. Folders
 and ZIP archives are searched recursively for CSV and Excel files whose
 names start with \code{data_exp_}, the names 'Gorilla' gives its downloads.
-Files named directly are read whatever their name.}
+ZIP archives inside a folder are not opened. Files named directly are
+read whatever their name.}
 
 \item{quiet}{If \code{TRUE}, no message about skipped files is shown.}
 }
@@ -23,8 +24,8 @@ file) and \code{file} (the file the row comes from). See \code{\link[=gorilla_tr
 for one row per response.}
 \item{questionnaires}{All questionnaire answers in long format, one row
 per participant and item, with columns \code{item}, \code{response},
-\code{quantised} and \code{file}. See \code{\link[=gorilla_wide]{gorilla_wide()}} for one row per
-participant.}
+\code{quantised}, \code{time} (in UTC) and \code{file}. See \code{\link[=gorilla_wide]{gorilla_wide()}} for one
+row per participant.}
 \item{participants}{One row per participant. See
 \code{\link[=gorilla_participants]{gorilla_participants()}}.}
 \item{files}{One row per file read, with the experiment, version, node,
@@ -45,23 +46,40 @@ numbers, though, and a code such as \code{007} saved that way has already lost
 its leading zeros in the file. Download CSV files if such codes matter.
 
 Files from Task Builder 1 and 2 and from Questionnaire Builder 1 and 2 can
-be mixed, and so can files from several versions of the experiment. The
-\verb{END OF FILE} row at the end of each file is removed, and files from nodes
-that no participant reached, which hold no data, are skipped. Files that
-were opened in a spreadsheet program and saved again are read too: with
-semicolons or tabs as separators, in the Windows-1252 encoding, or as
-Unicode text (UTF-16 with a byte order mark, as Excel saves it). A file
-that is not UTF-8 is read as Windows-1252 with a warning, because other
-encodings cannot always be told apart from it.
+be mixed, and so can files from several versions of the experiment. Only
+rows of a participant are kept, so the \verb{END OF FILE} row at the end of each
+file is removed. Files from nodes that no participant reached hold no data
+and are skipped.
+}
+\section{Files saved again}{
+
+Files that were opened in a spreadsheet program and saved again are read
+too: with semicolons or tabs as separators, in the Windows-1252 encoding,
+or as Unicode text (UTF-16 with a byte order mark, as Excel saves it). A
+file that is not UTF-8 is read as Windows-1252 with a warning, because
+other encodings cannot always be told apart from it.
+
+Read the files as you downloaded them if you can, because spreadsheet
+programs also change values. Excel rounds the timestamps (\code{1.77E+12}), so
+all times are wrong, which gives a warning. With European settings it
+writes decimal commas: reaction times and the other numbers that 'Gorilla'
+records are still read as numbers, but numbers in the columns of your own
+spreadsheets stay text.
+}
+
+\section{Warnings}{
 
 Some problems give a warning, because the tables may not be what you
-expect: the same events in more than one file, as after reading both kinds
-of download, a file as CSV and as Excel or a second copy of a download;
-lines with the wrong number of columns, as in a file that was cut off or
-edited by hand; rows that are exact copies of another row in the same
-file; and a column name that appears twice in a file, as when a Task
-Builder 1 spreadsheet has a column with the same name as a column of the
-export.
+expect: the same participants and nodes in more than one file, as after
+reading both kinds of download, a file as CSV and as Excel or a second copy
+of a download; lines with the wrong number of columns, as in a file that
+was cut off or edited by hand; rows without a private ID, which are left
+out; rows that are exact copies of another row in the same file; and a
+column name that appears twice in a file, as when a Task Builder 1
+spreadsheet has a column with the same name as a column of the export.
+}
+
+\section{Column names and types}{
 
 Column names are converted to snake case: \verb{Participant Private ID}
 becomes \code{participant_private_id}, \code{Spreadsheet: Speaker} becomes
@@ -69,10 +87,13 @@ becomes \code{participant_private_id}, \code{Spreadsheet: Speaker} becomes
 columns from Task Builder 1, which have no prefix in the export, get the
 same \code{spreadsheet_} prefix.
 
-A column becomes numeric only if every value in it is a number without
-leading zeros, so codes such as \code{007} and response keys such as \code{T} and
-\code{F} stay text. Identifiers and responses always stay text.
+A column becomes numeric only if every value in it is a number and no value
+would change. Codes with leading zeros (\code{007}), codes such as \code{1.10} beside
+\code{1.1}, numbers of more than 15 digits and response keys such as \code{T} and \code{F}
+stay text. The text \code{NA} is read as a missing value. In \code{tasks},
+identifiers and responses always stay as they are.
 }
+
 \examples{
 path <- gorilla_example()
 g <- read_gorilla(path)

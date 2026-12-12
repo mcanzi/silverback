@@ -27,5 +27,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Massimiliano Canzi \email{massimiliano.canzi@uni-konstanz.de} (\href{https://orcid.org/0000-0001-6124-0321}{ORCID}) [copyright holder]
 
+Authors:
+\itemize{
+  \item Massimiliano Canzi \email{massimiliano.canzi@uni-konstanz.de} (\href{https://orcid.org/0000-0001-6124-0321}{ORCID}) [copyright holder]
+}
+
 }
 \keyword{internal}

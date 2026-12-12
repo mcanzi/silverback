@@ -15,8 +15,8 @@ column. All by default.}
 \item{quantised}{Add the \verb{_quantised} columns.}
 }
 \value{
-A tibble with \code{participant_private_id} and one column per item.
-Column names are converted to snake case.
+A tibble with \code{participant_private_id} and one column per item,
+sorted by participant. Column names are converted to snake case.
 }
 \description{
 Turns the questionnaire answers of \code{\link[=read_gorilla]{read_gorilla()}} into a wide table with
@@ -33,10 +33,14 @@ several objects left with the default name \verb{Rating Scale}, are different
 questions and get their object ID as a suffix, as in
 \code{rating_scale_object_29}. If a
 participant answered the same item more than once, for example after
-repeating a node or going back to a page, the later answers
-go into columns ending in \verb{__2}, \verb{__3} and so on. Cleaned item names never
-contain a double underscore, so these columns cannot be confused with
-items whose names end in a number.
+repeating a node or when a questionnaire is used twice in the experiment,
+the later answers go into columns ending in \verb{__2}, \verb{__3} and so on. Cleaned
+item names never contain a double underscore, so these columns cannot be
+confused with items whose names end in a number.
+
+If you merge questionnaires in the short format, 'Gorilla' puts the node
+before the name of each question and leaves out the questionnaire name.
+The columns then start with the node, as in \code{questionnaire_ab12_age}.
 }
 \examples{
 g <- read_gorilla(gorilla_example())

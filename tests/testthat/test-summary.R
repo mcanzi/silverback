@@ -1,5 +1,5 @@
 test_that("summary describes each task and questionnaire", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   s <- summary(g)
   expect_s3_class(s, "gorilla_summary")
   expect_equal(s$tasks$task_name, c("Lexical decision", "Rhyme judgement"))
@@ -12,7 +12,7 @@ test_that("summary describes each task and questionnaire", {
 })
 
 test_that("checks find the incomplete participant and its missing task", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   ch <- gorilla_checks(g)
   expect_named(ch, c("check", "participant_private_id", "task_name", "detail"))
   live <- g$participants$participant_private_id[g$participants$participant_status == "live"]
@@ -22,7 +22,7 @@ test_that("checks find the incomplete participant and its missing task", {
 })
 
 test_that("checks flag fast and identical responses, duplicates and imbalance", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   id <- g$participants$participant_private_id[1]
   rows <- g$tasks$participant_private_id == id & g$tasks$task_name == "Lexical decision" &
     g$tasks$response_type %in% "response"
@@ -33,11 +33,15 @@ test_that("checks flag fast and identical responses, duplicates and imbalance", 
   ch <- gorilla_checks(g)
   expect_true(all(c("fast", "same_response", "duplicate", "unbalanced") %in% ch$check))
   expect_equal(ch$participant_private_id[ch$check == "fast"], id)
-  expect_equal(nrow(gorilla_checks(g, fast = 1, max_same = 1, balance = 10)[0, ]), 0L)
+  expect_match(ch$detail[ch$check == "unbalanced"], "randomiser-ab12 groups: List A: 5, List B: 1")
+  expect_setequal(ch$participant_private_id[ch$check == "duplicate"],
+                  g$participants$participant_private_id[2:3])
+  lenient <- gorilla_checks(g, fast = 1, max_same = 1, balance = 10)
+  expect_setequal(lenient$check, c("status", "duplicate"))
 })
 
 test_that("no findings give an empty tibble", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   g$participants <- g$participants[g$participants$participant_status == "complete", ]
   g$tasks <- g$tasks[g$tasks$participant_private_id %in% g$participants$participant_private_id, ]
   ch <- gorilla_checks(g)

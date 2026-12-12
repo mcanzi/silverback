@@ -24,10 +24,11 @@
 #' `participant_private_id`, `tree_node_key`, `display`, `trial` and `screen`.
 #'
 #' Recordings saved again from a spreadsheet program are read like the main
-#' export: with semicolons or tabs as separators, in the Windows-1252
-#' encoding (with a warning) or as UTF-16 with a byte order mark. A recording
-#' that is in `path` more than once, as after copying a download, is read once,
-#' with a warning.
+#' export: with semicolons or tabs as separators, with decimal commas, in the
+#' Windows-1252 encoding (with a warning) or as UTF-16 with a byte order mark.
+#' If the spreadsheet program rounded the timestamps, a warning says that the
+#' times are wrong; `elapsed` is not affected. A recording that is in `path`
+#' more than once, as after copying a download, is read once, with a warning.
 #'
 #' @param path Paths to folders, CSV files or ZIP archives. Folders and ZIP
 #'   archives are searched recursively for files whose names contain
@@ -161,19 +162,13 @@ read_tracking <- function(path, pattern, kinds, x, zones, quiet) {
             files[copy] |> basename() |> unique() |> first_few(3L), call. = FALSE)
     files <- files[!copy]
   }
-  formats <- purrr::map(files, \(f) text_format(f, warn = FALSE))
+  formats <- purrr::map(files, file_format)
   encoding <- purrr::map_chr(formats, "encoding")
+  converted <- encoding != "UTF-8"
   latin <- files[encoding == "windows-1252"]
-  if (length(latin)) {
-    warning(plural(length(latin), "recording"), if (length(latin) > 1L) " are" else " is",
-            " not UTF-8, the encoding 'Gorilla' uses, and ",
-            if (length(latin) > 1L) "were" else "was", " read as Windows-1252 (Latin-1): ",
-            latin |> basename() |> first_few(3L), ". Check that special characters look right.",
-            call. = FALSE)
-  }
-  header <- formats |>
-    purrr::map_chr(\(f) paste(f$encoding, f$delim, f$first, sep = "\r"))
-  header[encoding != "UTF-8"] <- files[encoding != "UTF-8"]
+  if (length(latin)) warn_encoding(latin)
+  header <- formats |> purrr::map_chr(\(f) paste(f$delim, f$first, sep = "\r"))
+  header[converted] <- files[converted]
   groups <- split(files, header)
   read <- purrr::map(groups, \(fs) {
     format <- formats[[match(fs[1L], files)]]
@@ -187,8 +182,10 @@ read_tracking <- function(path, pattern, kinds, x, zones, quiet) {
     d <- d |>
       dplyr::rename_with(clean_names, -file) |>
       dplyr::mutate(file = file_names(fs, file))
-    if (ncol(d) < 2L) return(d)
-    d |> dplyr::filter(!stringr::str_trim(dplyr::pick(2L)[[1L]]) %in% "END OF FILE")
+    if (!"participant_private_id" %in% names(d)) return(d)
+    d <- d |> dplyr::filter(!is.na(participant_private_id))
+    warn_rounded(col_of(d, "timestamp"), d$file)
+    d
   })
   kind <- purrr::map_chr(read, tracking_kind)
   info <- seq_along(read) |>
@@ -391,9 +388,8 @@ print.gorilla_eyetracking <- function(x, ...) {
   }
   if (!is.null(x$calibration)) {
     attempts <- x$calibration |> dplyr::distinct(file, attempt, outcome)
-    cat(plural(nrow(attempts), "calibration attempt"), " (",
-        paste(names(table(attempts$outcome)), table(attempts$outcome), sep = ": ",
-              collapse = ", "), ")\n", sep = "")
+    cat(plural(nrow(attempts), "calibration attempt"), " (", counts(table(attempts$outcome)),
+        ")\n", sep = "")
   }
   invisible(x)
 }

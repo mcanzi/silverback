@@ -11,11 +11,11 @@ test_that("the example is read and sorted", {
 })
 
 test_that("quiet suppresses the message about empty files", {
-  expect_silent(read_gorilla(gorilla_example(), quiet = TRUE))
+  expect_silent(example_data())
 })
 
 test_that("builders are detected", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
+  g <- example_data()
   b <- stats::setNames(g$files$builder, g$files$file)
   expect_equal(unname(b[tb2]), "task_builder_2")
   expect_equal(unname(b[tb1]), "task_builder_1")
@@ -24,28 +24,24 @@ test_that("builders are detected", {
 })
 
 test_that("Task Builder 1 spreadsheet columns get the spreadsheet_ prefix", {
-  g <- read_gorilla(gorilla_example(), quiet = TRUE)
-  expect_true(all(c("spreadsheet_word_1", "spreadsheet_word_2", "spreadsheet_rhyme") %in% names(g$tasks)))
-  expect_true(all(c("spreadsheet_word", "spreadsheet_answer", "store_score") %in% names(g$tasks)))
+  g <- example_data()
+  expect_true(all(c("spreadsheet_word_1", "spreadsheet_word_2", "spreadsheet_rhyme",
+                    "spreadsheet_word", "spreadsheet_answer", "store_score") %in% names(g$tasks)))
 })
 
 test_that("single files and zip archives are read", {
   f <- gorilla_example(tb1)
   g <- read_gorilla(f)
   expect_equal(unique(g$tasks$task_name), "Rhyme judgement")
-  renamed <- file.path(tempdir(), "rhymes.csv")
-  file.copy(f, renamed, overwrite = TRUE)
+  renamed <- file.path(new_dir(), "rhymes.csv")
+  file.copy(f, renamed)
   expect_equal(nrow(read_gorilla(renamed)$tasks), nrow(g$tasks))
-  skip_if(Sys.which("zip") == "", "no zip program")
-  zip_file <- tempfile(fileext = ".zip")
-  old <- setwd(gorilla_example())
-  on.exit(setwd(old))
-  utils::zip(zip_file, list.files(), flags = "-q")
-  setwd(old)
+  zip_file <- zip_files(list.files(gorilla_example(), full.names = TRUE))
   before <- list.files(tempdir())
   z <- read_gorilla(zip_file, quiet = TRUE)
-  expect_equal(nrow(z$tasks), nrow(read_gorilla(gorilla_example(), quiet = TRUE)$tasks))
+  expect_equal(nrow(z$tasks), nrow(example_data()$tasks))
   expect_setequal(list.files(tempdir()), before)
+  expect_error(read_gorilla(dirname(zip_file)), "ZIP archives inside a folder are not opened")
 })
 
 test_that("a byte order mark is removed from the first column name", {
@@ -58,7 +54,7 @@ test_that("a byte order mark is removed from the first column name", {
 test_that("missing paths, other files and folders without exports give errors", {
   expect_error(read_gorilla("no/such/folder"), "^Path not found: no/such/folder$")
   expect_error(read_gorilla(1), "must be")
-  other <- tempfile(fileext = ".csv")
+  other <- file.path(new_dir(), "other.csv")
   utils::write.csv(data.frame(a = 1), other, row.names = FALSE)
   expect_error(read_gorilla(other), paste0("^", basename(other), " does not look like a Gorilla export"))
   xl <- new_dir()
@@ -73,6 +69,8 @@ test_that("numbers are converted only when no information is lost", {
   expect_identical(convert_value(c("1.5", "2")), c(1.5, 2))
   expect_identical(convert_value(c("007", "010")), c("007", "010"))
   expect_identical(convert_value(c("T", "F")), c("T", "F"))
+  expect_identical(convert_value(c("1.1", "1.10")), c("1.1", "1.10"))
+  expect_identical(convert_value("12345678901234567"), "12345678901234567")
   expect_identical(convert_value(c("", NA)), c(NA, NA))
   expect_type(convert_value("1767225600000"), "double")
 })
@@ -150,6 +148,40 @@ test_that("mixing combined and per-node downloads gives a warning", {
   expect_warning(read_gorilla(dir), "read twice")
 })
 
+test_that("combined files and files per node from different versions give no warning", {
+  dir <- new_dir()
+  write_export(dir, "data_exp_55555-v1_tasks.csv", meta("101", "Task", "task-ab12", 2))
+  write_export(dir, "data_exp_55555-v2_task-ab12.csv", meta("102", "Task", "task-ab12", 2, "2"))
+  expect_no_warning(g <- read_gorilla(dir))
+  expect_equal(nrow(g$participants), 2L)
+})
+
+test_that("a combined file with both task builders gives the same responses as single files", {
+  single <- example_data()
+  rows <- dplyr::bind_rows(read_chr(gorilla_example(tb1)), read_chr(gorilla_example(tb2)))
+  dir <- new_dir()
+  readr::write_csv(rows, file.path(dir, "data_exp_123456-v3_tasks.csv"), na = "")
+  g <- read_gorilla(dir)
+  expect_equal(g$files$builder, "task_mixed")
+  for (task in unique(single$tasks$task_name)) {
+    expect_equal(gorilla_trials(g, task), gorilla_trials(single, task))
+  }
+  expect_setequal(setdiff(names(g$tasks), names(single$tasks)), character())
+})
+
+test_that("tasks without spreadsheet columns or with an empty Zone Type column are read", {
+  dir <- new_dir()
+  path <- file.path(dir, tb1)
+  d <- read_chr(gorilla_example(tb1))
+  readr::write_csv(d[setdiff(names(d), c("Word 1", "Word 2", "rhyme"))], path, na = "")
+  expect_equal(nrow(gorilla_trials(read_gorilla(dir))), 40L)
+  readr::write_csv(dplyr::mutate(d, `Component Name` = NA), path, na = "")
+  expect_equal(nrow(gorilla_trials(read_gorilla(dir))), 40L)
+  d <- dplyr::mutate(read_chr(gorilla_example(tb2)), `Zone Type` = NA)
+  readr::write_csv(d, path, na = "")
+  expect_equal(nrow(gorilla_trials(read_gorilla(dir))), 87L)
+})
+
 test_that("a bare END OF FILE line gives no warning", {
   dir <- new_dir()
   path <- file.path(dir, "data_exp_55555-v1_task-ab12.csv")
@@ -164,11 +196,15 @@ test_that("rows with the wrong number of columns give a warning", {
   path <- file.path(dir, "data_exp_55555-v1_task-ab12.csv")
   readr::write_csv(meta("101", "Task", "task-ab12", 2), path, na = "")
   write(c("1,2", "END OF FILE"), path, append = TRUE)
-  expect_warning(read_gorilla(dir), "1 line with the wrong number of columns \\(line 4\\)")
+  expect_warning(
+    expect_warning(g <- read_gorilla(dir), "1 line with the wrong number of columns \\(line 4\\)"),
+    "1 row without a Participant Private ID left out"
+  )
+  expect_equal(nrow(g$tasks), 2L)
 })
 
-example_as_excel <- function(numbers = FALSE) {
-  dir <- new_dir()
+example_as_excel <- function(numbers = FALSE, env = parent.frame()) {
+  dir <- new_dir(env)
   for (f in list.files(gorilla_example(), full.names = TRUE)) {
     d <- read_chr(f)
     if (numbers) {
@@ -186,7 +222,7 @@ without_file <- function(df) if (is.null(df)) df else dplyr::select(df, -dplyr::
 
 test_that("Excel downloads give the same tables as CSV downloads", {
   skip_if_not_installed("writexl")
-  csv <- read_gorilla(gorilla_example(), quiet = TRUE)
+  csv <- example_data()
   for (numbers in c(FALSE, TRUE)) {
     xl <- read_gorilla(example_as_excel(numbers), quiet = TRUE)
     expect_equal(without_file(xl$tasks), without_file(csv$tasks))
@@ -201,5 +237,6 @@ test_that("the same file as CSV and as Excel gives a warning", {
   skip_if_not_installed("writexl")
   dir <- example_as_excel()
   file.copy(gorilla_example(tb2), dir)
-  expect_warning(read_gorilla(dir, quiet = TRUE), "both as CSV and as Excel: data_exp_123456-v3_task-ld2k")
+  expect_warning(read_gorilla(dir, quiet = TRUE),
+                 paste0("more than one file: ", tb2, ", ", sub("csv$", "xlsx", tb2)))
 })

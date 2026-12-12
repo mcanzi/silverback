@@ -44,7 +44,8 @@ write_gorilla <- function(x, path, by_task = FALSE, overwrite = FALSE) {
     trials <- gorilla_trials(x, quiet = TRUE)
     if (by_task) {
       tasks <- unique(trials$task_name)
-      files <- paste0("trials_", clean_names(dplyr::coalesce(tasks, "unknown task")))
+      files <- paste0("trials_", clean_names(dplyr::coalesce(tasks, "unknown task")),
+                      recycle0 = TRUE)
       tables[files] <- tasks |>
         purrr::map(\(t) trials |> dplyr::filter(task_name %in% t) |> drop_empty_cols())
     } else {

@@ -100,7 +100,8 @@ gorilla_trials <- function(x, task = NULL, all_rows = FALSE, quiet = FALSE) {
     dplyr::mutate(dplyr::across(dplyr::everything(), as_num)) |>
     drop_empty_cols()
   extra <- d |>
-    dplyr::select(dplyr::matches("^(spreadsheet|store)_"), -dplyr::any_of("spreadsheet_name")) |>
+    dplyr::select(dplyr::matches("^(spreadsheet|store)_")) |>
+    dplyr::mutate(dplyr::across(dplyr::any_of("spreadsheet_name"), \(v) replace(v, tb1, NA))) |>
     drop_empty_cols()
   if (!all_rows && !quiet) {
     empty <- empty_responses(out)

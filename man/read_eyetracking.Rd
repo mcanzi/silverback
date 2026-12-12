@@ -70,10 +70,11 @@ name of the screen. Pass the main export as \code{x} to add \code{task_name} and
 \code{participant_private_id}, \code{tree_node_key}, \code{display}, \code{trial} and \code{screen}.
 
 Recordings saved again from a spreadsheet program are read like the main
-export: with semicolons or tabs as separators, in the Windows-1252
-encoding (with a warning) or as UTF-16 with a byte order mark. A recording
-that is in \code{path} more than once, as after copying a download, is read once,
-with a warning.
+export: with semicolons or tabs as separators, with decimal commas, in the
+Windows-1252 encoding (with a warning) or as UTF-16 with a byte order mark.
+If the spreadsheet program rounded the timestamps, a warning says that the
+times are wrong; \code{elapsed} is not affected. A recording that is in \code{path}
+more than once, as after copying a download, is read once, with a warning.
 }
 \examples{
 g <- read_gorilla(gorilla_example(), quiet = TRUE)

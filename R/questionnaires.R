@@ -1,11 +1,14 @@
-q_keys <- c("participant_private_id", "experiment_version", "tree_node_key", "task_name")
+q_keys <- c("participant_private_id", "experiment_version", "tree_node_key", "repeat_key",
+            "task_name")
 
 q_ids <- function(raw) {
   tibble::tibble(
     participant_private_id = as.character(col_of(raw, "Participant Private ID")),
     experiment_version = as.character(col_of(raw, "Experiment Version")),
     tree_node_key = as.character(col_of(raw, "Tree Node Key")),
-    task_name = as.character(col_of(raw, "Task Name"))
+    repeat_key = as.character(col_of(raw, "Repeat Key")),
+    task_name = as.character(col_of(raw, "Task Name")),
+    time = as_time(col_of(raw, "UTC Timestamp"))
   )
 }
 
@@ -75,10 +78,7 @@ questionnaire_long <- function(raw, builder) {
       dplyr::mutate(item = item_from_key(object, key), is_quantised = is_quantised_key(key))
   }
   if (builder %in% c("questionnaire_builder_1_wide", "questionnaire_builder_2_wide")) {
-    raw <- raw[!is.na(raw[["Participant Private ID"]]), ]
-    cols <- setdiff(names(raw), c(meta_cols, "BEGIN QUESTIONNAIRE", "END QUESTIONNAIRE"))
-    cols <- cols[!stringr::str_detect(cols, node_col_pattern) &
-                   !stringr::str_detect(cols, "^(Store|Manipulation): ")]
+    cols <- own_cols(names(raw), c("BEGIN QUESTIONNAIRE", "END QUESTIONNAIRE"))
     parts$wide <- q_ids(raw) |>
       dplyr::bind_cols(raw[cols]) |>
       tidyr::pivot_longer(dplyr::all_of(cols), names_to = "column", values_to = "value",
@@ -89,7 +89,7 @@ questionnaire_long <- function(raw, builder) {
   long <- bind(parts)
   if (is.null(long)) return(NULL)
   long |>
-    dplyr::select(dplyr::all_of(q_keys), item, is_quantised, value) |>
+    dplyr::select(dplyr::all_of(q_keys), time, item, is_quantised, value) |>
     merge_quantised()
 }
 
@@ -100,10 +100,11 @@ merge_quantised <- function(long) {
   answers <- long |> dplyr::filter(!is_quantised) |> dplyr::select(-is_quantised)
   quantised <- long |>
     dplyr::filter(is_quantised) |>
-    dplyr::select(dplyr::all_of(keys), occ, quantised = value)
+    dplyr::select(dplyr::all_of(keys), occ, quantised = value, quantised_time = time)
   answers |>
     dplyr::full_join(quantised, by = c(keys, "occ")) |>
-    dplyr::select(dplyr::all_of(keys), response = value, quantised)
+    dplyr::mutate(time = dplyr::coalesce(time, quantised_time)) |>
+    dplyr::select(dplyr::all_of(keys), response = value, quantised, time)
 }
 
 #' Questionnaire answers with one row per participant
@@ -121,18 +122,22 @@ merge_quantised <- function(long) {
 #' questions and get their object ID as a suffix, as in
 #' `rating_scale_object_29`. If a
 #' participant answered the same item more than once, for example after
-#' repeating a node or going back to a page, the later answers
-#' go into columns ending in `__2`, `__3` and so on. Cleaned item names never
-#' contain a double underscore, so these columns cannot be confused with
-#' items whose names end in a number.
+#' repeating a node or when a questionnaire is used twice in the experiment,
+#' the later answers go into columns ending in `__2`, `__3` and so on. Cleaned
+#' item names never contain a double underscore, so these columns cannot be
+#' confused with items whose names end in a number.
+#'
+#' If you merge questionnaires in the short format, 'Gorilla' puts the node
+#' before the name of each question and leaves out the questionnaire name.
+#' The columns then start with the node, as in `questionnaire_ab12_age`.
 #'
 #' @param x A `gorilla_data` object from [read_gorilla()].
 #' @param task Names of the questionnaires to include, as in the `task_name`
 #'   column. All by default.
 #' @param quantised Add the `_quantised` columns.
 #'
-#' @return A tibble with `participant_private_id` and one column per item.
-#'   Column names are converted to snake case.
+#' @return A tibble with `participant_private_id` and one column per item,
+#'   sorted by participant. Column names are converted to snake case.
 #'
 #' @examples
 #' g <- read_gorilla(gorilla_example())
@@ -152,15 +157,18 @@ gorilla_wide <- function(x, task = NULL, quantised = TRUE) {
     dplyr::pull(item)
   q <- q |>
     dplyr::mutate(column = dplyr::if_else(item %in% shared,
-                                          paste(task_name, item, sep = "_"), item)) |>
-    dplyr::mutate(occ = dplyr::row_number(), .by = c(participant_private_id, column))
+                                          paste(task_name, item, sep = "_"), item))
+  columns <- unique(q$column)
+  q <- q |>
+    dplyr::arrange(time) |>
+    dplyr::mutate(occ = dplyr::row_number(), .by = c(participant_private_id, column)) |>
+    dplyr::arrange(match(column, columns), occ)
   if (any(q$occ > 1L)) {
     repeated <- unique(q$column[q$occ > 1L])
     message("Some participants answered ", plural(length(repeated), "item"),
             " more than once; later answers are in columns ending in __2, __3 and so on: ",
             first_few(repeated))
   }
-  columns <- unique(q$column)
   clean <- c("participant_private_id", columns) |> clean_names() |> utils::tail(-1L)
   q <- q |>
     dplyr::mutate(name = paste0(clean[match(column, columns)],
@@ -168,6 +176,7 @@ gorilla_wide <- function(x, task = NULL, quantised = TRUE) {
   out <- q |>
     tidyr::pivot_wider(id_cols = participant_private_id, names_from = name,
                        values_from = response) |>
+    dplyr::arrange(participant_private_id) |>
     dplyr::mutate(dplyr::across(-participant_private_id, convert_value))
   if (!quantised || all(is.na(q$quantised))) return(out)
   quant <- q |>

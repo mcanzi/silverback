@@ -1,13 +1,30 @@
-new_dir <- function() {
-  dir <- tempfile()
-  dir.create(dir)
+new_dir <- function(env = parent.frame()) withr::local_tempdir(.local_envir = env)
+
+example_data <- function() read_gorilla(gorilla_example(), quiet = TRUE)
+
+example_copy <- function(files = list.files(gorilla_example()), env = parent.frame()) {
+  dir <- new_dir(env)
+  file.copy(file.path(gorilla_example(), files), dir)
   dir
 }
 
-example_copy <- function(files = list.files(gorilla_example())) {
-  dir <- new_dir()
-  file.copy(file.path(gorilla_example(), files), dir)
-  dir
+zip_files <- function(files, env = parent.frame()) {
+  skip_if(Sys.which("zip") == "", "no zip program")
+  path <- file.path(new_dir(env), "data_exp_55555-v1.zip")
+  utils::zip(path, files, flags = "-jq")
+  path
+}
+
+edit_lines <- function(path, change) path |> readLines() |> change() |> writeLines(path)
+
+decimal_commas <- function(path) {
+  d <- read_chr(path)
+  stamp <- grepl("^(UTC |Local )?Timestamp$", names(d))
+  d[stamp] <- lapply(d[stamp], \(v) {
+    dplyr::if_else(is.na(v), NA, sprintf("%.5E", as.numeric(v)))
+  })
+  d[] <- lapply(d, \(v) sub("^(-?[0-9]+)\\.([0-9]+)(E[+][0-9]+)?$", "\\1,\\2\\3", v))
+  readr::write_delim(d, path, delim = ";", na = "")
 }
 
 read_chr <- function(path) {
@@ -53,7 +70,8 @@ wide_qb2 <- function(dir, bom = FALSE) {
     `Participant Status` = "", `Task Name` = "",
     check.names = FALSE, stringsAsFactors = FALSE
   )
-  rows <- rbind(meta("101", "Survey", "questionnaire-wq2a", 1), meta("102", "Survey", "questionnaire-wq2a", 1))
+  rows <- rbind(meta("101", "Survey", "questionnaire-wq2a", 1),
+                meta("102", "Survey", "questionnaire-wq2a", 1))
   ans <- data.frame(
     `age object-3 Value` = c("How old are you?", "25", "31"),
     `mood object-4 Response` = c("Mood?", "Good", "Bad"),
@@ -71,7 +89,8 @@ wide_qb2 <- function(dir, bom = FALSE) {
 }
 
 wide_qb1 <- function(dir) {
-  rows <- rbind(meta("101", "Consent", "questionnaire-wq1b", 1), meta("102", "Consent", "questionnaire-wq1b", 1))
+  rows <- rbind(meta("101", "Consent", "questionnaire-wq1b", 1),
+                meta("102", "Consent", "questionnaire-wq1b", 1))
   df <- cbind(rows, `Randomise questionnaire elements?` = "No",
               `consent-1` = c("Yes", "Yes"), `consent-1-quantised` = c("1", "1"),
               `END QUESTIONNAIRE` = c("40000", "52000"))
