@@ -32,13 +32,6 @@ Install silverback from CRAN:
 install.packages("silverback")
 ```
 
-The development version is on R-universe:
-
-``` r
-
-install.packages("silverback", repos = c("https://mcanzi.r-universe.dev", "https://cloud.r-project.org"))
-```
-
 ## Example
 
 The package includes a small invented experiment with a lexical decision

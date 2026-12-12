@@ -79,15 +79,12 @@
 <p>Install silverback from CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"silverback"</span><span class="op">)</span></span></code></pre></div>
-<p>The development version is on R-universe:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"silverback"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://mcanzi.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
 <p>The package includes a small invented experiment with a lexical decision task (Task Builder 2), a rhyme judgement task (Task Builder 1), a consent form (Questionnaire Builder 1) and a background questionnaire (Questionnaire Builder 2).</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mcanzi/silverback" class="external-link">silverback</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_gorilla.html">read_gorilla</a></span><span class="op">(</span><span class="fu"><a href="reference/gorilla_example.html">gorilla_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -103,30 +100,30 @@
 <span><span class="co">#&gt;   Consent: 2 items, 6 participants</span></span>
 <span><span class="co">#&gt; 1 empty file skipped</span></span></code></pre></div>
 <p><code><a href="reference/gorilla_trials.html">gorilla_trials()</a></code> keeps one row per response and gives both task builders the same columns, followed by the timing, spreadsheet and store columns of the task:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/gorilla_trials.html">gorilla_trials</a></span><span class="op">(</span><span class="va">g</span>, task <span class="op">=</span> <span class="st">"Lexical decision"</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="reference/gorilla_wide.html">gorilla_wide()</a></code> gives one row per participant and one column per questionnaire item. Items with a <span class="hl">quantised value</span>, such as Likert scales and dropdowns, get a second column ending in <code>_quantised</code>:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/gorilla_wide.html">gorilla_wide</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="reference/gorilla_participants.html">gorilla_participants()</a></code> lists each participant’s status, device, start and end time, <span class="hl">randomiser</span> and branch outcomes and the last value of each store field:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/gorilla_participants.html">gorilla_participants</a></span><span class="op">(</span><span class="va">g</span>, status <span class="op">=</span> <span class="st">"complete"</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> describes each task and questionnaire in one row, and <code><a href="reference/gorilla_checks.html">gorilla_checks()</a></code> lists participants who may need a closer look: incomplete participants, people who took part twice, missing tasks, very fast or identical responses, unusual devices and randomiser groups of unequal size.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/gorilla_checks.html">gorilla_checks</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p>To read your own data, give <code><a href="reference/read_gorilla.html">read_gorilla()</a></code> the folder or ZIP file you downloaded from the Data tab:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_gorilla.html">read_gorilla</a></span><span class="op">(</span><span class="st">"data_exp_123456-v3.zip"</span><span class="op">)</span></span></code></pre></div>
 <p>Recordings of the Eye Tracking (Webgazer) and Mouse Tracking components of Task Builder 2 are saved in separate files, one per trial. <code><a href="reference/read_eyetracking.html">read_eyetracking()</a></code> and <code><a href="reference/read_mousetracking.html">read_mousetracking()</a></code> read them, assign each sample to the <span class="hl">zone</span> of the screen it falls in, and take the task and screen names from the main export. <code>eye$gaze</code> has one row per gaze sample and <code>eye$calibration</code> the accuracy of each calibration point:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eye</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_eyetracking.html">read_eyetracking</a></span><span class="op">(</span><span class="st">"data"</span>, x <span class="op">=</span> <span class="va">g</span><span class="op">)</span></span>
 <span><span class="va">eye</span><span class="op">$</span><span class="va">gaze</span></span>
 <span><span class="va">eye</span><span class="op">$</span><span class="va">calibration</span></span>
 <span><span class="va">mouse</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/read_mousetracking.html">read_mousetracking</a></span><span class="op">(</span><span class="st">"data"</span>, x <span class="op">=</span> <span class="va">g</span><span class="op">)</span></span></code></pre></div>
 <p>If the <span class="hl">public IDs</span> come from a recruitment platform such as Prolific, <code><a href="reference/blind_ids.html">blind_ids()</a></code> replaces them with codes before you share the data.</p>
 <p><code><a href="reference/write_gorilla.html">write_gorilla()</a></code> saves the tidy tables as <span class="hl">CSV files</span>, for analysis in other software:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/write_gorilla.html">write_gorilla</a></span><span class="op">(</span><span class="fu"><a href="reference/blind_ids.html">blind_ids</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span>, <span class="st">"tidy"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
