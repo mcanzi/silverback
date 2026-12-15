@@ -1,0 +1,43 @@
+url: https://mcanzi.de/silverback/
+
+template:
+  bootstrap: 5
+  theme: a11y-dark
+  includes:
+    in_header: <link rel="stylesheet" href="https://mcanzi.de/css/pkgdown.css">
+
+navbar:
+  structure:
+    left: [intro, reference, news]
+    right: [search, website, github]
+  components:
+    website:
+      text: mcanzi.de
+      href: https://mcanzi.de/
+      aria-label: Massimiliano Canzi's website
+
+reference:
+- title: Reading
+  contents:
+  - read_gorilla
+  - gorilla_example
+- title: Eye and mouse tracking
+  contents:
+  - read_eyetracking
+  - read_mousetracking
+- title: Tidy tables
+  contents:
+  - gorilla_trials
+  - gorilla_wide
+  - gorilla_participants
+- title: Checking
+  contents:
+  - summary.gorilla_data
+  - gorilla_checks
+- title: Sharing and saving
+  contents:
+  - blind_ids
+  - write_gorilla
+- title: Package
+  contents:
+  - silverback-package
