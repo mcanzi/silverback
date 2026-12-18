@@ -1,4 +1,4 @@
-# silverback <img src="man/figures/logo.png" align="right" height="139" alt="silverback logo, a silverback gorilla in a forest" />
+# silverback <img src="man/figures/logo.png" align="right" height="139" alt="silverback logo, a photo of a silverback gorilla with its mouth open, among leaves" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/mcanzi/silverback/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/mcanzi/silverback/actions/workflows/R-CMD-check.yaml)

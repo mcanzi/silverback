@@ -29,7 +29,8 @@
   Builder 2 task.
 * `read_gorilla()` reads Task Builder 1 files without spreadsheet columns.
 * `write_gorilla(by_task = TRUE)` works when no task has a response.
-* New hex logo: a silverback gorilla in a forest.
+* New hex logo: a photo of a silverback gorilla with its mouth open, among
+  leaves.
 
 # silverback 0.2.0
 
